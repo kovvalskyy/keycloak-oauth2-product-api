@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Produkty</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body>
+    <main id="app">
+      <header>
+        <div class="intro">
+          <h1>Produkty</h1>
+        </div>
+        <div class="status-wrap">
+          <span>STATUS:</span>
+          <div class="status" :class="healthOk ? 'ok' : 'error'">{{ healthText }}</div>
+        </div>
+        <div class="auth-wrap">
+          <button v-if="!accessToken" type="button" @click="startLogin">Zaloguj</button>
+          <button v-if="accessToken" type="button" class="secondary" @click="logout">Wyloguj</button>
+          <span>{{ userLabel }}</span>
+        </div>
+      </header>
+
+      <p class="notice">{{ error }}</p>
+
+      <div class="grid">
+        <section>
+          <h2>Lista produktów</h2>
+          <form @submit.prevent="addItem">
+            <input v-model="name" autocomplete="off" placeholder="Nazwa produktu" required>
+            <button type="submit" :disabled="!isAdmin">Dodaj produkt</button>
+          </form>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nazwa</th>
+                <th>Dodano</th>
+                <th>Akcja</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="items.length === 0">
+                <td class="empty muted" colspan="4">Brak produktów</td>
+              </tr>
+              <tr v-for="item in items" :key="item.id">
+                <td>#{{ item.id }}</td>
+                <td>
+                  <input
+                    v-if="editingId === item.id"
+                    v-model="editName"
+                    class="edit-input"
+                    autocomplete="off"
+                  >
+                  <span v-else>{{ item.name }}</span>
+                </td>
+                <td class="muted">{{ formatDate(item.created_at) }}</td>
+                <td>
+                  <template v-if="isAdmin">
+                    <template v-if="editingId === item.id">
+                      <button type="button" class="small-button" @click="saveEdit(item.id)">Zapisz</button>
+                      <button type="button" class="small-button secondary" @click="cancelEdit">Anuluj</button>
+                    </template>
+                    <template v-else>
+                      <button type="button" class="small-button secondary" @click="startEdit(item)">Edytuj</button>
+                      <button type="button" class="delete-button" @click="deleteItem(item.id)">Usuń</button>
+                    </template>
+                  </template>
+                  <span v-else>-</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>Podsumowanie</h2>
+          <dl>
+            <div class="stat">
+              <dt>Liczba produktów</dt>
+              <dd>{{ stats.itemsCount ?? "-" }}</dd>
+            </div>
+            <div class="stat">
+              <dt>Cache</dt>
+              <dd>{{ cacheStatus }}</dd>
+            </div>
+            <div class="stat">
+              <dt>Backend</dt>
+              <dd>{{ stats.instance || "-" }}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </main>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="/assets/app.js"></script>
+  </body>
+</html>

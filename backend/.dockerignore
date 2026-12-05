@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log*
+*.log
+logs/
+.env
+.env.*
+*.test.js
+*.spec.js
+__tests__/
+coverage/
+.git/
+.gitignore
+README.md
+CHECKLIST.md
