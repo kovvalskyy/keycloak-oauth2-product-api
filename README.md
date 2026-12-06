@@ -69,6 +69,18 @@ If Redis is unavailable, `/health` returns `503`. Product reads and writes conti
 
 ![User view with products and statistics and a disabled add button](docs/screenshots/user-view.png)
 
+## Tests
+
+Run the Playwright tests from the repository root with Node.js and Docker Compose. Ports `8090` and `8082` must be free because they are part of the demo OAuth configuration.
+
+```powershell
+npm.cmd ci
+npm.cmd exec -- playwright install chromium
+npm.cmd test
+```
+
+The tests start a separate Compose stack with demo accounts and a temporary database. They check access for anonymous requests, users, and administrators, then verify that product writes and statistics still work during a Redis outage and health recovers when Redis returns.
+
 ## Configuration
 
 The demo accounts and client secrets are intended for local use. Configure your own accounts, secrets, and service addresses before deploying publicly.

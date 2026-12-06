@@ -69,6 +69,18 @@ Gdy Redis jest niedostępny, `/health` zwraca `503`. Produkty nadal można odczy
 
 ![Widok użytkownika z listą i statystykami produktów oraz nieaktywnym przyciskiem dodawania](docs/screenshots/user-view.png)
 
+## Testy
+
+Uruchom testy Playwright z katalogu głównego repozytorium. Potrzebujesz Node.js i Docker Compose. Porty `8090` i `8082` muszą być wolne, ponieważ są częścią konfiguracji demonstracyjnego OAuth.
+
+```powershell
+npm.cmd ci
+npm.cmd exec -- playwright install chromium
+npm.cmd test
+```
+
+Testy uruchamiają osobny zestaw Compose z kontami demonstracyjnymi i tymczasową bazą. Sprawdzają dostęp bez logowania oraz role użytkownika i administratora. Weryfikują też zapis produktów, statystyki przy niedostępnym Redis i powrót `/health` do poprawnego stanu po przywróceniu Redis.
+
 ## Dodatkowa konfiguracja
 
 Konta demonstracyjne i sekrety klientów są przeznaczone do uruchomienia lokalnego. Przed publicznym wdrożeniem skonfiguruj własne konta, sekrety i adresy usług.
