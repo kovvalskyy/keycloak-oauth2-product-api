@@ -1,27 +1,29 @@
-# API produktów z Keycloak i OAuth 2.0
+# Keycloak OAuth 2.0 Product API
 
-Aplikacja do zarządzania produktami, w której Keycloak obsługuje tożsamość, a API egzekwuje uprawnienia. Projekt pokazuje trzy sposoby korzystania z tego samego API: z przeglądarki, po stronie serwera i w komunikacji między usługami.
+[Polski](README.pl.md)
 
-![Widok administratora z przyciskami dodawania, edycji i usuwania produktów](docs/screenshots/admin-view.png)
+A product management application that uses Keycloak for identity and enforces authorization in the API. Three clients demonstrate how to call the same API from a browser, a server-rendered app, and another service.
 
-## Co robi aplikacja
+![Administrator view with controls for adding, editing, and deleting products](docs/screenshots/admin-view.png)
 
-- Użytkownik z rolą `user` przegląda produkty i statystyki. Rola `admin` umożliwia dodatkowo dodawanie, edycję i usuwanie produktów.
-- Frontend Vue używa przepływu Authorization Code z PKCE. Klient SSR używa Authorization Code, a klient B2B używa Client Credentials.
-- API weryfikuje podpis JWT przez JWKS Keycloak, sprawdza wystawcę, odbiorcę tokenu (`aud: products-api`) i role, a także buforuje statystyki w Redisie.
+## Features
 
-## Technologie
+- Users with the `user` role can view products and statistics. The `admin` role can also create, edit, and delete products.
+- The Vue frontend uses Authorization Code with PKCE. The server-rendered client (SSR) uses Authorization Code, and the service client (B2B) uses Client Credentials.
+- The API verifies JWT signatures against Keycloak's JWKS and validates the token issuer, audience (`aud: products-api`), and roles. Redis caches the statistics.
 
-- **Keycloak, OAuth 2.0 i OpenID Connect** obsługują logowanie i wydają tokeny.
-- **Node.js i Express** obsługują API, klienta SSR i klienta B2B.
-- **Vue i Nginx** obsługują interfejs SPA. Nginx przekazuje też żądania `/api/` do backendu.
-- **PostgreSQL i Redis** przechowują odpowiednio produkty i buforowane statystyki. **Docker Compose** uruchamia cały zestaw.
+## Technology
 
-## Uruchomienie lokalne
+- **Keycloak, OAuth 2.0, and OpenID Connect** handle authentication and token issuance.
+- **Node.js and Express** serve the API and the SSR and B2B clients.
+- **Vue and Nginx** serve the SPA. Nginx also proxies requests under `/api/` to the backend.
+- **PostgreSQL and Redis** store products and cached statistics, respectively. **Docker Compose** runs the stack.
 
-Potrzebujesz Dockera z Docker Compose i przeglądarki z dostępem do CDN, z którego SPA ładuje Vue.
+## Run locally
 
-W PowerShellu, w katalogu projektu, uruchom:
+You need Docker with Docker Compose and a browser that can reach the CDN that serves Vue.
+
+Run these commands in PowerShell from the project directory.
 
 ```powershell
 Copy-Item .env.example .env
@@ -32,41 +34,41 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Jeśli zmieniasz nazwę użytkownika lub hasło do bazy, zapisz każdy plik sekretu jako pojedynczą linię w UTF-8 bez BOM z zakończeniem LF. Użyj `localhost` oraz domyślnych portów SPA, Keycloak i SSR. Są powiązane z adresami przekierowań, dozwolonymi źródłami żądań z przeglądarki oraz ustawieniami OAuth w SPA, realmie i backendzie.
+If you change the database username or password, save each secret file as a single line in UTF-8 without a BOM and with an LF line ending. Use `localhost` and the default SPA, Keycloak, and SSR ports. The OAuth redirect URLs and browser origins in the SPA, realm, and backend depend on these addresses.
 
-| Usługa | Adres domyślny |
+| Service | Default address |
 | --- | --- |
 | SPA | [http://localhost:8090](http://localhost:8090/) |
 | Keycloak | [http://localhost:8082](http://localhost:8082/) |
-| Klient SSR | [http://localhost:3001](http://localhost:3001/) |
-| Klient B2B | [http://localhost:3002/run](http://localhost:3002/run) |
-| Stan API i zależności | [http://localhost:8090/health](http://localhost:8090/health) |
+| SSR client | [http://localhost:3001](http://localhost:3001/) |
+| B2B client | [http://localhost:3002/run](http://localhost:3002/run) |
+| API and dependency health | [http://localhost:8090/health](http://localhost:8090/health) |
 
-Porty usług demonstracyjnych na hoście są dostępne pod adresem `127.0.0.1`. Backend, PostgreSQL i Redis korzystają z wewnętrznych sieci Compose. Przed pierwszym logowaniem poczekaj, aż Keycloak zakończy import realmu `project`. Jeśli uruchamiasz zaktualizowaną wersję po wcześniejszym imporcie, odtwórz kontener Keycloak poleceniem `docker compose up -d --force-recreate keycloak`, a potem zaloguj się ponownie. Kontener demonstracyjny przechowuje konfigurację realmu lokalnie. Odtworzenie go wczyta dołączony plik i zresetuje zmiany wprowadzone w panelu Keycloak.
+The demo services bind to `127.0.0.1` on the host. The backend, PostgreSQL, and Redis use internal Compose networks. Wait for Keycloak to finish importing the `project` realm before signing in. If the realm was imported by an older version, recreate the Keycloak container with `docker compose up -d --force-recreate keycloak`, then sign in again. The demo container stores the realm configuration locally. Recreating it loads the bundled realm file and resets changes made through the Keycloak administration console.
 
-## Scenariusz demo
+## Demo
 
-1. Zaloguj się do SPA jako `user / user`. Sprawdź listę i statystyki. Dodawanie i edycja produktów są dostępne dla administratora.
-2. Otwórz SPA w osobnej sesji prywatnej i zaloguj się jako `admin / admin`. Dodaj, edytuj i usuń produkt testowy. Oddzielna sesja zapobiega ponownemu użyciu sesji Keycloak pierwszego użytkownika.
-3. Otwórz klienta SSR i zaloguj się przez Keycloak. Strona powinna wyświetlić produkty i statystyki pobrane przez serwer.
-4. Otwórz `/run` klienta B2B. W odpowiedzi powinny być pola `token_payload`, `items` i `stats`.
-5. Sprawdź stan zależności i odpowiedź chronionego API przy braku tokenu.
+1. Sign in to the SPA as `user / user` and check the product list and statistics. Product creation and editing require administrator access.
+2. Open the SPA in a private browser session and sign in as `admin / admin`. Add, edit, and delete a sample product. The separate browser session prevents Keycloak from reusing the first user's session.
+3. Open the SSR client and sign in through Keycloak. The page displays products and statistics fetched by the server.
+4. Open the B2B client's `/run` endpoint. The response includes `token_payload`, `items`, and `stats`.
+5. Check dependency health and call a protected API endpoint without a token.
 
 ```powershell
 curl.exe -s http://localhost:8090/health
 curl.exe -i http://localhost:8090/api/items
 ```
 
-`/health` powinno zwrócić stan `ok` dla PostgreSQL i Redis. Chronione API powinno odpowiedzieć kodem `401`. Po zalogowaniu możesz też sprawdzić w narzędziach przeglądarki nagłówek `X-Cache` dla `/api/stats`. Wartość `HIT` oznacza, że odpowiedź została pobrana z Redis.
+`/health` should report `ok` for PostgreSQL and Redis. The protected endpoint should return `401`. After signing in, use the browser's developer tools to inspect the `X-Cache` header for `/api/stats`. A `HIT` means Redis served the cached result.
 
-Gdy Redis jest niedostępny, `/health` zwraca `503`. Produkty nadal można odczytywać i zapisywać, a statystyki są obliczane z PostgreSQL i zwracane z nagłówkiem `X-Cache: BYPASS`. Jeśli nie uda się unieważnić bufora po zapisie, API pomija go na czas wygaśnięcia wpisu (10 sekund).
+If Redis is unavailable, `/health` returns `503`. Product reads and writes continue, and the API calculates statistics from PostgreSQL with `X-Cache: BYPASS`. If cache invalidation fails after a write, the API bypasses the cache for the entry's 10-second lifetime.
 
-![Widok użytkownika z listą i statystykami produktów oraz nieaktywnym przyciskiem dodawania](docs/screenshots/user-view.png)
+![User view with products and statistics and a disabled add button](docs/screenshots/user-view.png)
 
-## Dodatkowa konfiguracja
+## Configuration
 
-Konta demonstracyjne i sekrety klientów są przeznaczone do uruchomienia lokalnego. Przed publicznym wdrożeniem skonfiguruj własne konta, sekrety i adresy usług.
+The demo accounts and client secrets are intended for local use. Configure your own accounts, secrets, and service addresses before deploying publicly.
 
-Aby włączyć opcjonalny Adminer, uruchom `docker compose --profile debug up -d adminer` i otwórz [http://localhost:8091](http://localhost:8091/).
+To start Adminer, run `docker compose --profile debug up -d adminer`. [Open Adminer](http://localhost:8091/)
 
-Polecenie `docker compose down` zachowuje wolumen PostgreSQL. Możesz to sprawdzić, dodając produkt, zatrzymując zestaw i uruchamiając go ponownie poleceniem `docker compose up -d`.
+`docker compose down` preserves the PostgreSQL volume. To verify this, add a product, stop the stack, then start it again with `docker compose up -d`.
