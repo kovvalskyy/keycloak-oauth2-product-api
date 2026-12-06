@@ -6,6 +6,10 @@ Aplikacja do zarządzania produktami, w której Keycloak obsługuje tożsamość
 
 ![Widok administratora z przyciskami dodawania, edycji i usuwania produktów](docs/screenshots/admin-view.png)
 
+## Kontekst i wkład
+
+Projekt uczelniany z bezpieczeństwa aplikacji. Wkład autora obejmował konfigurację realmu Keycloak i klientów OAuth, weryfikację tokenów i ról w API produktów oraz integrację klientów SPA, SSR i B2B.
+
 ## Co robi aplikacja
 
 - Użytkownik z rolą `user` przegląda produkty i statystyki. Rola `admin` umożliwia dodatkowo dodawanie, edycję i usuwanie produktów.

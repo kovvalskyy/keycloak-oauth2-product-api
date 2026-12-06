@@ -6,6 +6,10 @@ A product management application that uses Keycloak for identity and enforces au
 
 ![Administrator view with controls for adding, editing, and deleting products](docs/screenshots/admin-view.png)
 
+## Context and contribution
+
+University coursework project on application security. The author configured the Keycloak realm and OAuth clients, implemented token and role checks in the product API, and connected the browser, SSR, and B2B clients.
+
 ## Features
 
 - Users with the `user` role can view products and statistics. The `admin` role can also create, edit, and delete products.
